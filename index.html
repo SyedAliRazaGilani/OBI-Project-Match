@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OBI Project Match – Replace a tap</title>
+<style>
+:root{--bg:#f2f2f0;--card:#fff;--tx:#222;--mut:#6b6b6b;--or:#f06400;--line:#e0e0dc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161616;--card:#232323;--tx:#f0f0f0;--mut:#a0a0a0;--line:#3a3a3a}}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+#app{max-width:430px;margin:0 auto;min-height:100vh;background:var(--card);display:flex;flex-direction:column}
+header{background:var(--or);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}
+header b{font-size:20px;letter-spacing:1px;cursor:pointer}
+main{padding:20px 16px;flex:1}
+h1{font-size:22px;margin:0 0 8px}
+p{margin:0 0 12px;line-height:1.45}
+.mut{color:var(--mut);font-size:14px}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-bottom:6px}
+.bar i{display:block;height:100%;background:var(--or);border-radius:3px}
+.opt,.btn{display:block;width:100%;text-align:left;font:inherit;color:var(--tx);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px;cursor:pointer}
+.opt:hover{border-color:var(--or)}
+.btn{background:var(--or);border-color:var(--or);color:#fff;text-align:center;font-weight:600}
+.back{background:none;border:0;color:var(--mut);font:inherit;padding:8px 0;cursor:pointer}
+.tip{background:var(--bg);border-radius:8px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+.item{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.item input{width:22px;height:22px;margin-top:2px;accent-color:var(--or)}
+.item div{flex:1}
+.chip{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-size:13px;margin-top:4px}
+h2{font-size:15px;margin:18px 0 0;color:var(--or);text-transform:uppercase;letter-spacing:.5px}
+.rate{display:flex;gap:8px;margin-bottom:18px}
+.rate button{flex:1;font:inherit;font-size:18px;padding:12px 0;background:var(--card);color:var(--tx);border:2px solid var(--line);border-radius:10px;cursor:pointer}
+.rate button.on{background:var(--or);border-color:var(--or);color:#fff}
+.route{background:var(--bg);border-radius:8px;padding:10px 12px;margin:14px 0;font-size:14px}
+textarea,input[type=text]{width:100%;font:inherit;color:var(--tx);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+textarea{min-height:120px}
+@media print{header,.btn,input,.mut:not(#u){display:none}}
+</style>
+</head>
+<body>
+<div id="app"><header><b id="logo">OBI</b><span>Project Match</span></header><main id="m"></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+// Paste your Google Apps Script Web app URL here (see apps_script.gs). No Netlify login.
+var ENDPOINT='https://script.google.com/macros/s/AKfycbzALKWMSV_4CRT49q6krzhhOfkShBCWB7fQo8zuAa-I5mgsb9wkq2BBsS6xSOwHawi2Gw/exec';
+
+var P=new URLSearchParams(location.search),AISLE=P.get('a')||'';
+function newId(){return Math.random().toString(36).slice(2,10)}
+var SID=newId(),T0=Date.now();
+var a={},L={},r={},step=-1;
+var SCR='',TS=Date.now(),N=0,J=[],BK=0,LI=[];
+var READY=ENDPOINT.indexOf('http')===0;
+
+var S={tap:'Aisle 14 · Shelf 03',plate:'Aisle 14 · Shelf 07',cart:'Aisle 14 · Shelf 09',hose:'Aisle 15 · Shelf 01',adap:'Aisle 15 · Shelf 02',valve:'Aisle 15 · Shelf 04',tape:'Aisle 15 · Shelf 05',tee:'Aisle 15 · Shelf 06',wr:'Tools · Aisle 6 · Shelf 12'};
+
+function send(d){
+ if(!READY)return;
+ d.session=d.session||SID;d.aisle=d.aisle===undefined?AISLE:d.aisle;d.client_time=d.client_time||new Date().toISOString();
+ fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(d)}).catch(function(){});
+}
+function ev(kind,d){d=d||{};d.event=kind;d.n=++N;d.screen=SCR;
+ d.seconds=Math.round((Date.now()-T0)/1000);d.ms_on_screen=Date.now()-TS}
+function view(name){SCR=name;TS=Date.now();ev('view')}
+function clk(el,v){ev('click',{element:el,value:v===undefined?'':v})}
+
+var Q={
+loc:{t:'Which tap are you replacing?',tip:'Bathtub or shower taps are different. Please ask the staff for those.',o:[['kitchen','Kitchen sink'],['bath','Bathroom washbasin']]},
+why:{t:'Why are you replacing it?',tip:'If it only drips, a new cartridge can be enough and cheaper.',o:[['drip','It drips or leaks'],['broken','The lever or handle is broken or stiff'],['look','I want a new look (renovation)'],['new','There is no tap yet (new installation)']]},
+conn:{t:'Look under the sink. What connects to your old tap?',tip:'Use your phone light if it is dark.',o:[['flex','Two flexible hoses (braided or plastic)'],['pipe','Rigid metal pipes'],['unsure','I don’t know']]},
+conn2:{t:'Can you bend the part that goes up to the tap?',tip:'Hoses bend by hand, pipes do not.',o:[['flex','Yes, it bends'],['pipe','No, it is rigid'],['staff','Still not sure']]},
+valve:{t:'Is there a small shut-off valve on each water line under the sink?',tip:'It looks like a small lever or a knob on the pipe, one for hot and one for cold.',o:[['yes','Yes, on both lines'],['one','Only on one line'],['no','No'],['unsure','I don’t know']]},
+holes:{t:'How many holes are in the sink or worktop for the tap?',tip:'Count the holes the old tap goes through.',o:[['one','One hole'],['two','Two or three holes'],['unsure','I don’t know']]},
+height:{t:'Is there a window sill or wall cabinet right above the tap?',tip:'A high tap may not fit under it.',o:[['yes','Yes, less than 40 cm above the tap'],['no','No, there is enough space']]},
+tools:{t:'Which tools do you already have at home?',tip:'A basin wrench is a long wrench for the nut under the tap.',o:[['both','Basin wrench and adjustable wrench'],['adj','Only an adjustable wrench'],['none','Neither, or not sure']]},
+dish:{t:'Is a dishwasher or washing machine connected to the same water line?',o:[['yes','Yes'],['no','No'],['unsure','I don’t know']]}
+};
+function seq(){var s=['loc','why','conn'];if(a.conn==='unsure'||L.conn2)s.push('conn2');s.push('valve','holes');if(a.loc==='kitchen')s.push('height');s.push('tools');if(a.loc==='kitchen')s.push('dish');return s}
+function h(x){document.getElementById('m').innerHTML=x;window.scrollTo(0,0)}
+function start(){a={};L={};r={};step=-1;T0=Date.now();J=[];BK=0;N=0;
+ h('<h1>Replace a tap</h1><p>Answer a few short questions about your sink. We then show you the complete list of what you need, with shelf numbers.</p><p class="mut">Takes about 2 minutes. No account needed.</p><button class="btn" onclick="clk(\'start\');next()">Start</button>'+(READY?'':'<p class="mut">Demo mode: paste Apps Script URL in the HTML to save answers into Responses online.</p>'));
+ view('intro')}
+function fresh(){SID=newId();start()}
+function next(){var s=seq();step++;if(step>=s.length)return list();q(s[step])}
+function q(id){var s=seq(),d=Q[id];
+ var o=d.o.map(function(x,i){return '<button class="opt" onclick="pick(\''+id+'\','+i+')">'+x[1]+'</button>'}).join('');
+ h('<div class="bar"><i style="width:'+(step/s.length*100)+'%"></i></div><p class="mut">Question '+(step+1)+' of '+s.length+'</p><h1>'+d.t+'</h1>'+(d.tip?'<div class="tip">'+d.tip+'</div>':'')+o+'<button class="back" onclick="back()">← Back</button>');
+ view('q_'+id)}
+function pick(id,i){var x=Q[id].o[i];
+ ev('answer',{element:id,value:x[0],label:x[1],step:step+1,total_steps:seq().length});
+ J.push(id+'='+x[0]);
+ L[id]=x[1];if(id==='conn2'){a.conn=x[0]==='staff'?'staff':x[0]}else a[id]=x[0];if(id==='conn'&&x[0]!=='unsure'){delete L.conn2}next()}
+function back(){clk('back');BK++;J.push('BACK');if(step<=0)return start();step-=2;next()}
+function items(){var k=a.loc==='kitchen',R=[],M=[];
+ R.push([k?(a.height==='yes'?'Low-arc kitchen tap, single lever':'Kitchen tap, single lever'):'Basin tap, single lever',S.tap]);
+ if(a.why==='drip')M.push(['Replacement cartridge for your old tap (bring the model name)',S.cart]);
+ if(a.holes==='two')R.push(['Hole cover plate for the extra holes',S.plate]);
+ if(a.holes==='unsure')M.push(['Hole cover plate (only if the sink has more than one hole)',S.plate]);
+ if(a.conn==='pipe'){R.push(['Pipe-to-hose adapter set',S.adap]);R.push(['PTFE sealing tape',S.tape])}
+ else M.push(['Connection hoses 50 cm (only if your new tap has none)',S.hose]);
+ if(a.valve==='no')R.push(['Angle valves, 2 pieces',S.valve]);
+ if(a.valve==='one')R.push(['Angle valve, 1 piece',S.valve]);
+ if(a.valve==='unsure')M.push(['Angle valves (only if there are none under your sink)',S.valve]);
+ if(a.tools==='none')R.push(['Basin wrench',S.wr]);
+ if(a.tools==='adj')M.push(['Basin wrench (makes the old nut easier to remove)',S.wr]);
+ if(a.dish==='yes')R.push(['T-valve for the dishwasher hose',S.tee]);
+ return [R,M]}
+function row(x,i){return '<label class="item"><input type="checkbox" onchange="chk('+i+',this.checked)"><div>'+x[0]+'<br><span class="chip">'+x[1]+'</span></div></label>'}
+function chk(i,c){var x=LI[i];ev('check',{element:x[0],value:c?'checked':'unchecked',label:x[1]})}
+function list(){var I=items(),R=I[0],M=I[1];LI=R.concat(M);
+ var n=a.conn==='staff'?'<div class="tip">Not sure about your connections? Show a photo of the pipes under your sink to the staff before you buy.</div>':'';
+ L.items_needed=R.map(function(x){return x[0]}).join(' | ');L.items_maybe=M.map(function(x){return x[0]}).join(' | ');
+ h('<h1>Your list</h1><p class="mut">'+(a.loc==='kitchen'?'Kitchen':'Bathroom')+' tap replacement</p>'+n+'<h2>You need</h2>'+R.map(function(x,i){return row(x,i)}).join('')+(M.length?'<h2>Maybe</h2>'+M.map(function(x,i){return row(x,R.length+i)}).join(''):'')+'<div class="route"><b>Route:</b> Aisle 14 → Aisle 15'+(a.tools!=='both'?' → Aisle 6':'')+'</div><button class="btn" onclick="clk(\'done\');rate()">Done, next</button>');
+ view('list')}
+function sc(k){return '<div class="rate">'+[1,2,3,4,5].map(function(n){return '<button data-k="'+k+'" onclick="setr(\''+k+'\','+n+',this)">'+n+'</button>'}).join('')+'</div>'}
+function setr(k,n,b){r[k]=n;ev('rating',{element:k,value:n});[].forEach.call(document.querySelectorAll('[data-k="'+k+'"]'),function(x){x.className=''});b.className='on'}
+function rate(){h('<h1>Two quick questions</h1><p>How much do you trust this list? <span class="mut">(1 = not at all, 5 = fully)</span></p>'+sc('trust')+'<p>How sure are you now that you have the right products? <span class="mut">(1 = not sure, 5 = very sure)</span></p>'+sc('sure')+'<button class="btn" onclick="clk(\'next_rating\');fbk()">Next</button>');
+ view('rating')}
+function fbk(){h('<h1>Your feedback</h1><p>What would make this easier or more helpful for you? Anything is welcome.</p><textarea id="fb" placeholder="Type here (optional)"></textarea><button class="btn" onclick="end()">Submit</button>');
+ view('feedback')}
+function end(){var f=document.getElementById('fb');
+ clk('submit',f?f.value.length:0);
+ send({seconds:Math.round((Date.now()-T0)/1000),q_loc:L.loc,q_why:L.why,q_conn:L.conn,q_conn2:L.conn2||'',q_valve:L.valve,q_holes:L.holes,q_height:L.height||'',q_tools:L.tools,q_dish:L.dish||'',items_needed:L.items_needed,items_maybe:L.items_maybe,trust:r.trust||'',sure:r.sure||'',feedback:f?f.value:'',path:J.join(' > '),back_clicks:BK});
+ h('<h1>Thank you!</h1><p>That helps us make shopping at OBI easier.</p>'+(READY?'<p class="mut">Your answers were saved to the Responses sheet.</p>':'')+'<button class="opt" onclick="clk(\'restart\');fresh()">Start again (next person)</button>');
+ view('thanks')}
+function qrPage(){h('<h1>QR code</h1><p class="mut">Type the aisle name, then print this page.</p><input type="text" id="al" placeholder="e.g. Aisle 14"><div id="qr" style="margin:16px 0"></div><p class="mut" id="u" style="word-break:break-all"></p><button class="btn" onclick="window.print()">Print</button>');
+ var al=document.getElementById('al');al.value=AISLE;
+ function mk(){var u=location.origin+location.pathname+(al.value?'?a='+encodeURIComponent(al.value):'');var b=document.getElementById('qr');b.innerHTML='';try{new QRCode(b,{text:u,width:220,height:220})}catch(e){}document.getElementById('u').textContent=u}
+ al.oninput=mk;mk()}
+document.getElementById('logo').onclick=function(){if(P.get('qr')===null){clk('logo');fresh()}};
+if(P.get('qr')!==null){qrPage()}else{start()}
+</script>
+</body>
+</html>
